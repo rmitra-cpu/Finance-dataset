@@ -4,53 +4,40 @@ Math 144 Personal Dataset Project
 
 ## Motivation
 
-The five largest U.S. tech companies (Apple, Microsoft, Alphabet, Amazon and Meta) all bring in hundreds of billions of dollars in revenue, but revenue alone only tells you which company is biggest. I wanted to know how much of each sales dollar these companies actually keep as profit.
+The five largest U.S. tech companies (Apple, Microsoft, Alphabet, Amazon and Meta) each generate hundreds of billions of dollars in revenue, but revenue alone doesn't show which company makes the most money. I am interested in how much profit a company keeps after it makes a sale.
 
-**Big Question:** Do the largest U.S. tech companies turn revenue into profit at different rates? And is a company's net profit margin connected to how fast its revenue grew from 2020 to 2024?
+**Big Question:** Does each of the largest U.S. tech companies keep a different share of its sales as profit? And is there a relationship between a company's net profit margin and how quickly its revenue grew from 2020 to 2024?
 
 ## Data Process
 
-**Source.** Every figure comes from the companies' annual 10-K filings, which are audited and filed with the SEC. They are available for free on [SEC EDGAR](https://www.sec.gov/edgar/search/). For each company and each fiscal year from 2020 to 2024, I recorded two numbers from the income statement:
+**Source.** Every number in the dataset comes from the companies' 10-K filings. These filings are reviewed by auditors and submitted to the SEC for transparency and regulatory compliance. All of the original documents are free to access on the [SEC EDGAR website](https://www.sec.gov/edgar/search/).
 
-- **Total revenue** (Amazon calls it "total net sales")
-- **Net income** (Alphabet and Meta label it "net income"; Apple and Microsoft use the same term)
+For every company and every fiscal year from 2020 to 2024, I recorded the following numbers:
 
-**Cleaning and transformation.**
+- **Total revenue** (called "total net sales" by Amazon)
+- **Net income**
 
-1. All values were recorded in **millions of U.S. dollars**, which is the unit the 10-Ks use.
-2. The data was stored in a "long" table with one row per company per year, for 5 × 5 = 25 rows.
-3. I added `Net_Profit_Margin_Pct = 100 × Net_Income / Revenue`, rounded to two decimals. `analysis.R` recomputes this column from the raw columns and stops if any value disagrees.
-4. **Fiscal years differ.** Apple's fiscal year ends in late September and Microsoft's ends in June, while the other three follow the calendar year. I labeled each row with the fiscal year the company reports instead of shifting dates, so "2022" means slightly different 12-month windows for different companies.
-5. **Negative values were kept.** Amazon reported a net loss in 2022 (−$2,722M), mostly because of a write-down of its Rivian investment. That loss is real, so I kept it.
+**Cleaning and transformations.**
+
+1. All values were saved in **millions of U.S. dollars**, the unit used throughout the 10-Ks.
+2. The dataset contains one row for each company for each year, giving 5 × 5 = 25 observations in total.
+3. I calculated `Net_Profit_Margin_Pct = 100 × Net_Income / Revenue` and rounded the values to two decimal places. `analysis.R` recalculates this column from the original columns every time it runs and flags any value that doesn't match.
+4. **Fiscal year differences.** Apple's fiscal year ends in September and Microsoft's ends in June, while the other three companies follow the calendar year. I did not shift the fiscal years, so each row reflects the period the company actually reported. This means a "2022" entry covers a slightly different twelve-month period for each company.
+5. **Negative values were kept.** Amazon reported a net loss in 2022 (−$2,722M), mainly because of a drop in the value of its investment in Rivian.
 
 **Final dataset:** [`data/bigtech_profit_margins.csv`](data/bigtech_profit_margins.csv)
 
-| Column | Description |
-|---|---|
-| `Company` | Apple, Microsoft, Alphabet, Amazon, Meta |
-| `Fiscal_Year` | 2020–2024, as reported by the company |
-| `Revenue_Millions` | Total revenue, $ millions |
-| `Net_Income_Millions` | Net income, $ millions (negative = loss) |
-| `Net_Profit_Margin_Pct` | Net income ÷ revenue × 100 |
-
-**To reproduce:** clone the repo and run `Rscript analysis.R` from the top folder (this needs the `ggplot2` package). The script saves the figure to `figures/` and prints every table shown below.
+**To reproduce:** clone the repository and run `Rscript analysis.R` from the top folder (this requires the `ggplot2` package). The script saves the figure to `figures/` and prints every table shown below.
 
 ## Visualization
 
 ![Line chart of net profit margin by company, FY2020–2024](figures/margin_trend.png)
 
-**Figure 1.** Net profit margin (net income as a percentage of revenue) for each company and year. Each line is one company. Its 2024 value is labeled at the right end, so the lines can be identified without relying on color alone. The gray line marks 0%: anything below it is a loss.
-
-**What it shows:**
-- **The companies fall into clear tiers.** Microsoft stays between 31% and 37% every year. Amazon never goes above 10%, even though it has the largest revenue of the five.
-- **2022 was a bad year for most of them.** Meta's margin dropped from 33% to 20%, Alphabet's fell from 30% to 21%, and Amazon posted a loss. Microsoft and Apple barely moved.
-- **By 2024 margins had recovered,** and Meta passed Microsoft to have the highest margin in the group (37.9%).
-
-I chose a line chart because the data is a time series for a small number of groups. I considered a grouped bar chart, but with 25 bars it was hard to follow any one company across years.
+**Figure 1.** Net profit margin (net income as a percentage of revenue) for each company and year. Each line is one company, and its 2024 value is labeled at the right end. The gray line marks 0%; anything below it is a loss.
 
 ## Analysis
 
-**Method: Tukey's five-number summary and the 1.5 × IQR outlier rule** (exploratory data analysis).
+**Method:** Tukey's five-number summary and the 1.5 × IQR outlier rule.
 
 | Company | Min | Q1 | Median | Q3 | Max | Mean | IQR |
 |---|---|---|---|---|---|---|---|
@@ -60,17 +47,15 @@ I chose a line chart because the data is a time series for a small number of gro
 | Apple | 20.91 | 23.97 | 25.31 | 25.31 | 25.88 | 24.28 | 1.34 |
 | Amazon | −0.53 | 5.29 | 5.53 | 7.10 | 9.29 | 5.34 | 1.81 |
 
-*Net profit margin, %, FY2020–2024. Quartiles are Tukey's hinges (R's `fivenum()`).*
+*Net profit margin (%), FY2020–2024.*
 
-**What I learned:**
+1. **Yes, the companies differ greatly in how they convert revenue into profit.** Microsoft's *minimum* margin (31.0%) is more than 20 percentage points higher than Amazon's *maximum* margin (9.3%). This is because Amazon is mainly a retail and shipping business, which typically has low margins. Microsoft and Meta, on the other hand, focus largely on software and advertising, where the cost of each additional sale is minimal.
+2. **Variability also differs.** Apple and Microsoft show the least variability, with IQRs of 1.3 and 2.3. Alphabet and Meta show the most: Alphabet's IQR is 6.5, and Meta's range is about 18 percentage points.
+3. **Outliers.** When all 25 company-years are considered together, the quartiles are Q1 = 20.91 and Q3 = 33.38, which puts the fences at 2.2% and 52.1%. The only value outside the fences is **Amazon 2022 (−0.5%)**, which corresponds to Amazon's net loss that year. Within each company's own data, the rule also flags **Meta 2022 (19.9%)** and **Apple 2020 (20.9%)** as outliers.
 
-1. **Yes, the companies convert revenue to profit at very different rates.** Microsoft's *lowest* margin (31.0%) is higher than Amazon's *highest* (9.3%) by more than 20 percentage points. Amazon's business is dominated by retail and shipping, which have thin margins, while Microsoft and Meta mostly sell software and advertising, where each extra sale costs very little.
-2. **Stability differs too.** Apple (IQR 1.3) and Microsoft (IQR 2.3) are the most consistent. Alphabet (IQR 6.5) and Meta (range of 18 points) swing the most, which makes sense because advertising revenue drops quickly when the economy slows, as it did in 2022.
-3. **Outliers.** Pooling all 25 company-years gives Q1 = 20.91, Q3 = 33.38 and fences at 2.2% and 52.1%. The only point outside them is **Amazon 2022 (−0.5%)**, the net loss. Within each company's own data, the rule also flags **Meta 2022 (19.9%)** and **Apple 2020 (20.9%)**. With only five years per company, these within-company flags are a hint rather than strong evidence.
+### Second Half of the Big Question: Margin vs. Revenue Growth
 
-**Second half of the Big Question: margin vs. revenue growth**
-
-| Company | Avg. margin (%) | Revenue growth per year, 2020–24 (%) |
+| Company | Avg. Margin (%) | Yearly Revenue Growth, 2020–2024 (%) |
 |---|---|---|
 | Microsoft | 34.84 | 14.42 |
 | Meta | 30.81 | 17.61 |
@@ -78,6 +63,6 @@ I chose a line chart because the data is a time series for a small number of gro
 | Apple | 24.28 | 9.25 |
 | Amazon | 5.34 | 13.38 |
 
-The correlation between average margin and revenue growth is **r = 0.27**, which is weak. Apple has the slowest growth with a middle-of-the-pack margin, and Amazon grows about as fast as Microsoft with a margin nearly seven times smaller. With only five companies, this data doesn't show a meaningful link between growth and profitability. **Business model** (software and ads vs. retail and hardware) explains the margin gaps much better than growth does.
+The correlation between average margin and revenue growth is **r = 0.27**, a weak relationship. Apple had the lowest growth but a mid-range margin, while Amazon grew at about the same pace as Microsoft with a margin almost seven times smaller. With only five companies, this correlation cannot be considered statistically significant.
 
-**Limitations and next steps.** Five companies over five years is a small sample. For the final submission I'd like to add more large tech companies (e.g. Nvidia, Netflix, Salesforce) or break revenue into business segments, such as Amazon Web Services vs. Amazon retail, to test the business-model explanation directly.
+**Limitations and next steps.** Five companies over five years is a small sample. For the final report, I want to add more large companies (e.g. Tesla or IBM) or break down a large company's revenue into its segments, such as Amazon Web Services and Amazon retail.
