@@ -25,13 +25,13 @@ For every company and every fiscal year from 2020 to 2024, I recorded the follow
 4. **Fiscal year differences.** Apple's fiscal year ends in September and Microsoft's ends in June, while the other three companies follow the calendar year. I did not shift the fiscal years, so each row reflects the period the company actually reported. This means a "2022" entry covers a slightly different twelve-month period for each company.
 5. **Negative values were kept.** Amazon reported a net loss in 2022 (−$2,722M), mainly because of a drop in the value of its investment in Rivian.
 
-**Final dataset:** [`data/bigtech_profit_margins.csv`]
+**Final dataset:** [`bigtech_profit_margins.csv`](bigtech_profit_margins.csv)
 
-**To reproduce:** clone the repository and run `Rscript analysis.R` from the top folder (this requires the `ggplot2` package). The script saves the figure to `figures/` and prints every table shown below.
+**To reproduce:** clone the repository and run `Rscript analysis.R` from the top folder (this requires the `ggplot2` package). The script saves the figure as `margin_trend.png` and prints every table shown below.
 
 ## Visualization
 
-![Line chart of net profit margin by company, FY2020–2024]
+![Line chart of net profit margin by company, FY2020–2024](margin_trend.png)
 
 **Figure 1.** Net profit margin (net income as a percentage of revenue) for each company and year. Each line is one company, and its 2024 value is labeled at the right end. The gray line marks 0%; anything below it is a loss.
 

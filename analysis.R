@@ -1,11 +1,11 @@
 # Math 144 Personal Dataset Project: Big Tech net profit margins, FY2020-2024
 # Run from the repository root:  Rscript analysis.R
-# Produces figures/margin_trend.png and prints the summary tables used in the README.
+# Produces margin_trend.png and prints the summary tables used in the README.
 
 library(ggplot2)
 
 # ---- 1. Load data ---------------------------------------------------------
-bt <- read.csv("data/bigtech_profit_margins.csv")
+bt <- read.csv("bigtech_profit_margins.csv")
 
 # Recompute the margin from the raw columns as a check on the stored column
 bt$Margin_Check <- round(100 * bt$Net_Income_Millions / bt$Revenue_Millions, 2)
@@ -52,8 +52,7 @@ p <- ggplot(bt, aes(Fiscal_Year, Net_Profit_Margin_Pct, color = Company)) +
         plot.subtitle = element_text(color = "grey30"),
         plot.caption = element_text(color = "grey40", hjust = 0))
 
-dir.create("figures", showWarnings = FALSE)
-ggsave("figures/margin_trend.png", p, width = 10, height = 6, dpi = 200, bg = "white")
+ggsave("margin_trend.png", p, width = 10, height = 6, dpi = 200, bg = "white")
 
 # ---- 3. Analysis: Tukey five-number summary + IQR outlier rule -------------
 five_num <- do.call(rbind, lapply(split(bt$Net_Profit_Margin_Pct, bt$Company), function(x) {
